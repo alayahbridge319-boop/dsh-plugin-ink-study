@@ -1,0 +1,22 @@
+# 本地调试用 overlay：
+#   pnpm dsh web --patch /绝对路径/to/cordis.local.yml --host 127.0.0.1 --port 3080
+#   （如需局域网平板访问，请把 --host 改为本机具体 IPv4 字面量，如 192.168.31.243；DSH 拒绝 0.0.0.0）
+#   （如需从 http://localhost:4173 独立前端访问，请加 --trusted-host localhost:4173 并设置 authMode: anonymous + apiToken）
+#
+# 注意：DSH 规定 --patch 中的插件 `name` 必须是绝对路径。
+- insert:
+    - id: ink-study
+      name: '/ABS/PATH/TO/ink-study/dsh-plugin-ink-study/index.js'
+      config:
+        apiPrefix: /api/ink-study
+        studyPrefix: /study
+        authMode: required
+        apiToken: ''
+        corsOrigin: '*'
+        dataDir: '/ABS/PATH/TO/ink-study/.ink-study-data'
+        frontendDist: '/ABS/PATH/TO/ink-study/dist'
+        enableSkills: true
+        enableTools: true
+        dshBin: dsh
+        maxRetries: 3
+        maxPdfMb: 50

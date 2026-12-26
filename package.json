@@ -1,0 +1,84 @@
+{
+  "name": "dsh-plugin-ink-study",
+  "version": "0.2.0",
+  "description": "素笺（InkStudy）DSH 组合包插件：内置前端 /study 页面与左侧栏「素笺刷题」入口按钮，提供 PDF 拆题/精制/修订三个 Skill、校验与落盘工具及 HTTP/SSE 连接通道。",
+  "author": "kendifmcprive",
+  "license": "MIT",
+  "homepage": "https://github.com/kendifmcprive/dsh-plugin-ink-study#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kendifmcprive/dsh-plugin-ink-study.git"
+  },
+  "bugs": {
+    "url": "https://github.com/kendifmcprive/dsh-plugin-ink-study/issues"
+  },
+  "keywords": [
+    "dsh",
+    "deepseek-harness",
+    "dsh-plugin",
+    "cordis",
+    "ink-study",
+    "pdf",
+    "study"
+  ],
+  "type": "module",
+  "main": "./index.js",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./standalone": "./standalone.mjs",
+    "./validator": "./lib/validator.mjs",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "standalone.mjs",
+    "cordis.patch.yml",
+    "cordis.local.example.yml",
+    "DSH-SPEC.md",
+    "README.md",
+    "LICENSE",
+    "lib",
+    "schemas",
+    "skills",
+    "web"
+  ],
+  "engines": {
+    "node": ">=22.0.0",
+    "dsh": ">=0.2.0-rc.0 <0.4.0"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-layout",
+        "@deepseek-ai/dsh-client-ui-sidebar"
+      ]
+    }
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "*",
+    "@deepseek-ai/schemastery": "*",
+    "@deepseek-ai/dsh-skill": ">=0.1.0-rc.0 <0.4.0",
+    "@deepseek-ai/dsh-tools": ">=0.1.0-rc.0 <0.4.0",
+    "@deepseek-ai/dsh-host-webserver": ">=0.1.0-rc.0 <0.4.0",
+    "@deepseek-ai/dsh-agent": ">=0.1.0-rc.0 <0.4.0",
+    "@deepseek-ai/dsh-llm": ">=0.1.0-rc.0 <0.4.0"
+  },
+  "peerDependenciesMeta": {
+    "@deepseek-ai/dsh-host-webserver": { "optional": true },
+    "@deepseek-ai/dsh-tools": { "optional": true },
+    "@deepseek-ai/dsh-agent": { "optional": true },
+    "@deepseek-ai/dsh-llm": { "optional": true }
+  },
+  "scripts": {
+    "start": "node ./standalone.mjs",
+    "test": "node --test ./test/*.test.mjs",
+    "check": "node --check index.js",
+    "check:all": "node -e \"import('node:fs').then(async fs => { const cp = await import('node:child_process'); const files = ['index.js','standalone.mjs',...fs.readdirSync('lib').filter(f=>f.endsWith('.mjs')).map(f=>'lib/'+f)]; for (const f of files) { const r = cp.spawnSync(process.execPath, ['--check', f], {stdio:'inherit'}); if (r.status) process.exit(r.status); } console.log('OK', files.length, 'files'); })\""
+  }
+}

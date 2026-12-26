@@ -1,0 +1,109 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://ink-study.local/schemas/raw-question.schema.json",
+  "title": "InkStudy Raw Extracted Question (Stage A)",
+  "description": "Stage A 从 PDF/文本中切分出的单道原始题目，供 Stage B 精制题面、配图与解析使用。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "sourceNumber", "page", "stem", "hasFigure", "meta"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$",
+      "description": "稳定题号，如 q-001"
+    },
+    "sourceNumber": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 24,
+      "description": "原卷/PDF 上的原始题号，如 \"1\"、\"12\"、\"例3\"、\"20(1)\""
+    },
+    "page": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "题目起始页码（1-based）"
+    },
+    "pages": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "integer", "minimum": 1 },
+      "description": "若跨页，列出涉及的全部页码"
+    },
+    "section": {
+      "type": "string",
+      "maxLength": 60,
+      "description": "所属大题标题，如 \"一、选择题\"、\"二、填空题\""
+    },
+    "stem": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 4000,
+      "description": "忠实提取的原题题干（公式用 $...$ / $$...$$）"
+    },
+    "choices": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 8,
+      "items": { "type": "string", "minLength": 1, "maxLength": 400 },
+      "description": "选择题选项文本，不要包含 A./B./C./D. 前缀"
+    },
+    "hasFigure": {
+      "type": "boolean",
+      "description": "原题题干是否附带几何图、函数图、电路图、示意图或表格"
+    },
+    "figurePage": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "原图所在页码（默认等于 page）"
+    },
+    "figureBox": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": { "type": "number", "minimum": 0, "maximum": 1 },
+      "description": "归一化图框 [x, y, width, height]（0~1，用于核对或裁剪原图）"
+    },
+    "figureDescription": {
+      "type": "string",
+      "maxLength": 800,
+      "description": "原图几何要素、字母标号、数值、角度与连线关系的结构化文字描述"
+    },
+    "rawAnswer": {
+      "type": "string",
+      "maxLength": 1000,
+      "description": "若 PDF 附带参考答案，原样摘录（无则省略）"
+    },
+    "rawSolution": {
+      "type": "string",
+      "maxLength": 4000,
+      "description": "若 PDF 附带参考解析，原样摘录（无则省略）"
+    },
+    "confidence": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "提取置信度（扫描模糊或公式存疑时标低并在 notes 说明）"
+    },
+    "notes": {
+      "type": "string",
+      "maxLength": 400,
+      "description": "存疑点说明，如 \"第3页右下角字迹略模糊\""
+    },
+    "meta": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["subject", "difficulty", "source"],
+      "properties": {
+        "subject": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "difficulty": { "type": "integer", "minimum": 1, "maximum": 5 },
+        "source": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "tags": {
+          "type": "array",
+          "maxItems": 10,
+          "items": { "type": "string", "minLength": 1, "maxLength": 32 }
+        },
+        "year": { "type": "integer", "minimum": 1950, "maximum": 2100 }
+      }
+    }
+  }
+}

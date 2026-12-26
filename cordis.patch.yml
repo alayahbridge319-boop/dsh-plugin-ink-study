@@ -1,0 +1,26 @@
+# dsh-plugin-ink-study 组合包配置层（供 `dsh plugin add` 自动应用）
+# 在你的 profile 的 cordis.patch.yml 中可按 `id: ink-study` 覆盖 config（注意 DSH patch 会整块替换 config，而非深度合并）。
+- insert:
+    - id: ink-study
+      name: dsh-plugin-ink-study
+      config:
+        apiPrefix: /api/ink-study
+        studyPrefix: /study
+        # 默认复用 DSH 宿主认证（required）；若从外部独立前端跨域调用，可改为 anonymous 并设置 apiToken + 启动参数 --trusted-host
+        authMode: required
+        apiToken: ''
+        corsOrigin: '*'
+        # 留空则默认存入 ~/.dsh/ink-study-data（生产可改为绝对路径）
+        dataDir: ''
+        # 留空时自动托管插件内置的 ./web 目录；也可改为自定义 ink-study/dist 绝对路径
+        frontendDist: ''
+        # 是否注册三个内置 Skill（ink-study-pdf-ingest / ink-study-solve / ink-study-revise）
+        enableSkills: true
+        # 是否注册面向模型的 5 个 study_* 校验/落盘工具
+        enableTools: true
+        # 当进程内 ctx.agents 不可用时，回退调用的 CLI 命令
+        dshBin: dsh
+        # 自动校验重试上限
+        maxRetries: 3
+        # 上传 PDF 单文件上限（MB）
+        maxPdfMb: 50
