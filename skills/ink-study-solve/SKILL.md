@@ -1,10 +1,10 @@
 ---
 name: ink-study-solve
-description: 将单道原始题精制为符合素笺 solution.schema.json 的成品题目与图文解析（Stage B），含题图/解析图分离 SVG 绘制、答案二次验算与强校验通过。
+description: 将单道原始题精制为符合素笺学习 solution.schema.json 的成品题目与图文解析（Stage B），含题图/解析图分离 SVG 绘制、答案二次验算与强校验通过。
 whenToUse: 当需要逐题制作、生成或重算某一道题的标准题面、SVG 配图与分步解析时使用。
 ---
 
-# 素笺逐题精制与出图规范（Stage B）
+# 素笺学习逐题精制与出图规范（Stage B）
 
 **铁律：每次只做一道题，绝不贪多跳步；没有通过校验器（`study_validate_question` / `validate.mjs`）就不算完成。**
 

@@ -26,7 +26,7 @@ export const name = 'ink-study';
 
 export const Config = Schema.object({
   apiPrefix: Schema.string().default('/api/ink-study').description('HTTP/SSE 连接通道前缀（无末尾斜杠）'),
-  studyPrefix: Schema.string().default('/study').description('托管素笺前端的路径前缀（无末尾斜杠）'),
+  studyPrefix: Schema.string().default('/study').description('托管素笺学习前端的路径前缀（无末尾斜杠）'),
   authMode: Schema.union(['required', 'anonymous'])
     .default('required')
     .description('required 复用 DSH 登录态（推荐同源）；anonymous 用于独立前端跨域并配合 apiToken 与 --trusted-host'),

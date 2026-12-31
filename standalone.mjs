@@ -72,7 +72,7 @@ server.keepAliveTimeout = 65_000;
 server.listen(port, host, () => {
   console.log('');
   console.log('===============================================');
-  console.log('  素笺 InkStudy · DSH 连接通道（Standalone）');
+  console.log('  素笺学习 InkStudy · DSH 连接通道（Standalone）');
   console.log('===============================================');
   console.log(`  API   : http://${host}:${port}${apiPrefix}`);
   if (hasDist) console.log(`  Study : http://${host}:${port}${studyPrefix}/`);

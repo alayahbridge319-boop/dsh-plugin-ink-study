@@ -1,4 +1,4 @@
-# 素笺 ↔ DSH 连接通道与输入输出协议（v1）
+# 素笺学习 ↔ DSH 连接通道与输入输出协议（v1）
 
 所有 HTTP 路由默认挂载在 `apiPrefix = /api/ink-study` 下（通过 `ctx.webServer.register({ kind: 'prefix', path: '/api/ink-study', ... })`）。
 

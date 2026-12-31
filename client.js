@@ -1,5 +1,5 @@
 // dsh-plugin-ink-study client bundle (DSH 0.3.x, zero-build lazy CJS factory)
-// Registers a left-sidebar navigation button ("素笺刷题") and a full-area main panel
+// Registers a left-sidebar navigation button ("素笺学习") and a full-area main panel
 // hosting the bundled /study/ web app in a same-origin iframe (reusing DSH session auth).
 window.__ModuleLoader__.load({
   id: 'dsh-plugin-ink-study',
@@ -105,7 +105,7 @@ window.__ModuleLoader__.load({
               'div',
               { style: { display: 'inline-flex', alignItems: 'center', gap: '8px', fontWeight: 600 } },
               h(InkStudyIcon, { size: 15 }),
-              h('span', null, '素笺 · InkStudy'),
+              h('span', null, '素笺学习 · InkStudy'),
             ),
             h(
               'div',
@@ -154,7 +154,7 @@ window.__ModuleLoader__.load({
           h('iframe', {
             key: reloadKey,
             src: iframeSrc,
-            title: '素笺 · InkStudy',
+            title: '素笺学习 · InkStudy',
             allow: 'clipboard-read; clipboard-write; fullscreen',
             style: {
               flex: '1 1 auto',
@@ -190,7 +190,7 @@ window.__ModuleLoader__.load({
             name: 'sidebar.panellist',
             id: PANEL_ID,
             order: 15,
-            label: () => '素笺刷题',
+            label: () => '素笺学习',
           },
           InkStudyIcon,
         ),

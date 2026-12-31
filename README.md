@@ -1,6 +1,6 @@
-# dsh-plugin-ink-study · 素笺（InkStudy）
+# dsh-plugin-ink-study · 素笺学习（InkStudy）
 
-**素笺（InkStudy）** 是一款专为 **DeepSeek Harness (DSH)** 打造的白纸手写刷题与 AI 制题插件（官方 Cordis 组合包规范），开箱即得 **内置 `/study/` 刷题前端 + 左侧栏「素笺刷题」入口 + 3 个制题/解题/修订 Skill + 5 个校验/落盘工具 + HTTP/SSE 连接通道**。
+**素笺学习（InkStudy）** 是一款专为 **DeepSeek Harness (DSH)** 打造的白纸手写刷题与 AI 制题插件（官方 Cordis 组合包规范），开箱即得 **内置 `/study/` 刷题前端 + 左侧栏「素笺学习」入口 + 3 个制题/解题/修订 Skill + 5 个校验/落盘工具 + HTTP/SSE 连接通道**。
 
 零构建纯 ESM，安装即用，不会触发 pnpm ≥ 10 的 `allowBuilds` 构建拦截。
 
@@ -56,7 +56,7 @@ dsh plugin --profile desktop add github:alayahbridge319-boop/dsh-plugin-ink-stud
 > **Windows 提示**：如果系统尚未将 `dsh` 加入环境变量 `PATH`，可直接调用桌面端自带 CLI，例如：
 > `"<DSH安装目录>\resources\runtime\cli\bin\dsh.cmd" plugin --profile desktop add https://github.com/alayahbridge319-boop/dsh-plugin-ink-study/releases/download/v0.2.0/dsh-plugin-ink-study-0.2.0.tgz`
 
-安装完成后**重启 DeepSeek Harness**，左侧导航栏即可出现「**素笺刷题**」入口按钮。
+安装完成后**重启 DeepSeek Harness**，左侧导航栏即可出现「**素笺学习**」入口按钮。
 
 ### 卸载插件
 
