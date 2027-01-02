@@ -1,6 +1,6 @@
 {
   "name": "dsh-plugin-ink-study",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "素笺学习（InkStudy）DSH 免费开源组合包插件：内置 /study 刷题与 PPT 式自定义题库全屏编辑器、左侧栏「素笺学习」入口、4 个内置 Skill（含自定义题库直连创作规范）、9 个 study_* 原生工具与 HTTP/SSE 通道。",
   "author": "alayahbridge319-boop",
   "license": "MIT",
