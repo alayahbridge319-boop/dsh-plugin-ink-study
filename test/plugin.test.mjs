@@ -656,4 +656,98 @@ describe('dsh-plugin-ink-study', () => {
     assert.equal(httpDel.status, 200);
     assert.equal((await httpDel.json()).deleted, true);
   });
+
+  it('strictly isolates studio jobs and banks across x-ink-study-user accounts', async () => {
+    const headersA = {
+      Authorization: `Bearer ${TOKEN}`,
+      'Content-Type': 'application/json',
+      'x-ink-study-user': 'user-alpha-001',
+    };
+    const headersB = {
+      Authorization: `Bearer ${TOKEN}`,
+      'Content-Type': 'application/json',
+      'x-ink-study-user': 'user-beta-002',
+    };
+
+    // 账号 A 创建一个制题任务
+    const createRes = await fetch(`${baseUrl}/jobs/text`, {
+      method: 'POST',
+      headers: headersA,
+      body: JSON.stringify({
+        title: '账号A私密真题',
+        subject: '数学',
+        rawQuestions: [{ id: 'q-001', sourceNumber: '1', stem: '账号A的题目：求 $1+1$。', page: 1 }],
+      }),
+    });
+    assert.equal(createRes.status, 201);
+    const { job: jobA } = await createRes.json();
+    assert.equal(jobA.ownerId, 'user-alpha-001');
+
+    // 账号 A 可正常看到自己的任务
+    const listA = await (await fetch(`${baseUrl}/jobs`, { headers: headersA })).json();
+    assert.ok(listA.jobs.some((j) => j.id === jobA.id));
+
+    // 账号 B 列表看不到账号 A（以及未归属旧任务）
+    const listB = await (await fetch(`${baseUrl}/jobs`, { headers: headersB })).json();
+    assert.equal(listB.jobs.length, 0);
+
+    // 账号 B 尝试读取、修改配置、删题或发布账号 A 的任务，一律 403 拦截
+    assert.equal((await fetch(`${baseUrl}/jobs/${jobA.id}`, { headers: headersB })).status, 403);
+    assert.equal(
+      (
+        await fetch(`${baseUrl}/jobs/${jobA.id}/config`, {
+          method: 'PUT',
+          headers: headersB,
+          body: JSON.stringify({ title: '篡改标题' }),
+        })
+      ).status,
+      403,
+    );
+    assert.equal(
+      (await fetch(`${baseUrl}/jobs/${jobA.id}/questions/q-001`, { method: 'DELETE', headers: headersB })).status,
+      403,
+    );
+    assert.equal(
+      (
+        await fetch(`${baseUrl}/jobs/${jobA.id}/publish`, {
+          method: 'POST',
+          headers: headersB,
+          body: JSON.stringify({}),
+        })
+      ).status,
+      403,
+    );
+
+    // 账号 A 在 /banks 写入的题库，同样对账号 B 不可见且 403 禁止读写删
+    const bankCreateA = await fetch(`${baseUrl}/banks`, {
+      method: 'POST',
+      headers: headersA,
+      body: JSON.stringify({
+        title: '账号A私密题库',
+        subject: '数学',
+        slides: [{ id: 's1', boards: [{ title: 'T1', role: 'question', w: 500, h: 280, elements: [{ kind: 'text', text: 'secret' }] }] }],
+      }),
+    });
+    assert.equal(bankCreateA.status, 201);
+    const { bank: bankA } = await bankCreateA.json();
+
+    const banksA = await (await fetch(`${baseUrl}/banks`, { headers: headersA })).json();
+    assert.ok(banksA.banks.some((b) => b.id === bankA.id));
+    assert.equal(banksA.banks[0]._ownerId, undefined);
+
+    const banksB = await (await fetch(`${baseUrl}/banks`, { headers: headersB })).json();
+    assert.equal(banksB.banks.length, 0);
+    assert.equal((await fetch(`${baseUrl}/banks/${bankA.id}`, { headers: headersB })).status, 403);
+    assert.equal(
+      (
+        await fetch(`${baseUrl}/banks/${bankA.id}`, {
+          method: 'PUT',
+          headers: headersB,
+          body: JSON.stringify({ ...bankA, title: '被越权篡改' }),
+        })
+      ).status,
+      403,
+    );
+    assert.equal((await fetch(`${baseUrl}/banks/${bankA.id}`, { method: 'DELETE', headers: headersB })).status, 403);
+  });
 });
