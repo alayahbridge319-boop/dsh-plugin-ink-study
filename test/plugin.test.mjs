@@ -70,7 +70,7 @@ describe('dsh-plugin-ink-study', () => {
     fs.rmSync(tmpDir, { recursive: true, force: true });
   });
 
-  it('registers 3 bundled skills matching DSH SkillProvider contract', async () => {
+  it('registers 4 bundled skills matching DSH SkillProvider contract', async () => {
     const provider = createInkStudySkillProvider({
       skillRoot: SKILL_ROOT,
       dataDir: path.join(tmpDir, 'data'),
@@ -81,7 +81,7 @@ describe('dsh-plugin-ink-study', () => {
     assert.equal(res.complete, true);
     assert.deepEqual(
       res.candidates.map((c) => c.name).sort(),
-      ['ink-study-pdf-ingest', 'ink-study-revise', 'ink-study-solve'],
+      ['ink-study-custom-bank', 'ink-study-pdf-ingest', 'ink-study-revise', 'ink-study-solve'],
     );
     for (const c of res.candidates) {
       assert.equal(c.rank, BUNDLED_SKILL_RANK);
@@ -549,5 +549,111 @@ describe('dsh-plugin-ink-study', () => {
     );
     assert.equal(adhocEvents.at(-1).event, 'solution');
     assert.ok(adhocPrompt.includes('用小学生也能听懂的口吻讲'));
+  });
+
+  it('supports native AI custom bank tools and HTTP /banks CRUD without any separate token', async () => {
+    const store = new StudyStore(path.join(tmpDir, 'custom-bank-tools-data'));
+    const tools = new Map(buildStudyToolSpecs(store).map((t) => [t.name, t]));
+    assert.ok(tools.has('study_list_banks'));
+    assert.ok(tools.has('study_get_bank'));
+    assert.ok(tools.has('study_upsert_custom_bank'));
+    assert.ok(tools.has('study_delete_bank'));
+
+    const created = await tools.get('study_upsert_custom_bank').execute({
+      bankJson: JSON.stringify({
+        title: 'AI 对话直接生成的自定义题库',
+        subject: '数学',
+        slides: [
+          {
+            id: 'slide-1',
+            answerText: '$\\frac{1}{3}$',
+            stageBackground: { color: '#fbf8f1', veilOpacity: 0.65, veilColor: '#ffffff', pattern: 'dots' },
+            boards: [
+              {
+                id: 'b-q1',
+                title: '第 1 题',
+                role: 'question',
+                w: 620,
+                h: 320,
+                glassStyle: 'liquid-glass',
+                elements: [
+                  {
+                    id: 'txt-1',
+                    kind: 'text',
+                    name: '题干',
+                    x: 20,
+                    y: 20,
+                    w: 560,
+                    h: 120,
+                    opacity: 1,
+                    visible: true,
+                    text: '求 $\\int_0^1 x^2\\,dx$。',
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      }),
+    });
+    assert.equal(created.saved, true);
+    assert.equal(created.isCustomSlides, true);
+    assert.equal(created.questionCount, 1);
+
+    const listed = await tools.get('study_list_banks').execute({});
+    assert.equal(listed.count, 1);
+    assert.equal(listed.banks[0].id, created.id);
+
+    const fetched = await tools.get('study_get_bank').execute({ bankId: created.id });
+    assert.equal(fetched.found, true);
+    assert.equal(fetched.bank.questions[0].customSlide.boards[0].glassStyle, 'liquid-glass');
+
+    // Update existing bank via tool
+    const updated = await tools.get('study_upsert_custom_bank').execute({
+      bankId: created.id,
+      bankJson: JSON.stringify({
+        title: 'AI 修改后的题库',
+        subject: '数学',
+        slides: [
+          fetched.bank.questions[0].customSlide,
+          { id: 'slide-2', boards: [{ title: '第 2 题', role: 'question', w: 540, h: 280, elements: [{ kind: 'text', text: '新增第 2 题' }] }] },
+        ],
+      }),
+    });
+    assert.equal(updated.saved, true);
+    assert.equal(updated.questionCount, 2);
+
+    const removed = await tools.get('study_delete_bank').execute({ bankId: created.id });
+    assert.equal(removed.deleted, true);
+
+    // HTTP POST / PUT / DELETE /banks on plugin server
+    const headers = { Authorization: `Bearer ${TOKEN}`, 'Content-Type': 'application/json' };
+    const httpCreate = await fetch(`${baseUrl}/banks`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({
+        title: 'HTTP 自定义题库',
+        subject: '物理',
+        slides: [{ id: 's1', boards: [{ title: '力学', role: 'question', w: 560, h: 300, elements: [{ kind: 'text', text: '$F=ma$' }] }] }],
+      }),
+    });
+    assert.equal(httpCreate.status, 201);
+    const httpCreatedData = await httpCreate.json();
+    assert.equal(httpCreatedData.bank.isCustomSlides, true);
+
+    const httpPut = await fetch(`${baseUrl}/banks/${encodeURIComponent(httpCreatedData.bank.id)}`, {
+      method: 'PUT',
+      headers,
+      body: JSON.stringify({ ...httpCreatedData.bank, title: 'HTTP 修改题库' }),
+    });
+    assert.equal(httpPut.status, 200);
+    assert.equal((await httpPut.json()).bank.title, 'HTTP 修改题库');
+
+    const httpDel = await fetch(`${baseUrl}/banks/${encodeURIComponent(httpCreatedData.bank.id)}`, {
+      method: 'DELETE',
+      headers,
+    });
+    assert.equal(httpDel.status, 200);
+    assert.equal((await httpDel.json()).deleted, true);
   });
 });

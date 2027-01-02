@@ -1,7 +1,7 @@
 {
   "name": "dsh-plugin-ink-study",
-  "version": "0.2.0",
-  "description": "素笺学习（InkStudy）DSH 组合包插件：内置前端 /study 页面与左侧栏「素笺学习」入口按钮，提供 PDF 拆题/精制/修订三个 Skill、校验与落盘工具及 HTTP/SSE 连接通道。",
+  "version": "0.3.0",
+  "description": "素笺学习（InkStudy）DSH 免费开源组合包插件：内置 /study 刷题与 PPT 式自定义题库全屏编辑器、左侧栏「素笺学习」入口、4 个内置 Skill（含自定义题库直连创作规范）、9 个 study_* 原生工具与 HTTP/SSE 通道。",
   "author": "alayahbridge319-boop",
   "license": "MIT",
   "homepage": "https://github.com/alayahbridge319-boop/dsh-plugin-ink-study#readme",

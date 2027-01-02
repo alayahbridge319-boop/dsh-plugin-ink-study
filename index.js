@@ -34,8 +34,8 @@ export const Config = Schema.object({
   corsOrigin: Schema.string().default('*').description('跨域 Access-Control-Allow-Origin 值'),
   dataDir: Schema.string().default('').description('题库与 PDF 任务存储目录（留空则用 ~/.dsh/ink-study-data）'),
   frontendDist: Schema.string().default('').description('可选：ink-study/dist 绝对路径；留空时自动使用插件内置的 ./web 目录'),
-  enableSkills: Schema.boolean().default(true).description('是否向 ctx.skills 注册 3 个内置制题/解题/修订 Skill'),
-  enableTools: Schema.boolean().default(true).description('是否向 ctx.tools 注册 5 个 study_* 校验与落盘工具'),
+  enableSkills: Schema.boolean().default(true).description('是否向 ctx.skills 注册 4 个内置制题/解题/修订/自定义题库 Skill'),
+  enableTools: Schema.boolean().default(true).description('是否向 ctx.tools 注册 9 个 study_* 校验、落盘与自定义题库工具'),
   dshBin: Schema.string().default('dsh').description('当进程内 ctx.agents 不可用时回退的 dsh 可执行命令'),
   maxRetries: Schema.number().default(3).description('单题/拆题自动校验重试次数'),
   maxPdfMb: Schema.number().default(50).description('单个上传 PDF 上限（MB）'),
@@ -61,7 +61,7 @@ export function apply(ctx, rawConfig = {}) {
   let registeredTools = [];
   let toolError = null;
 
-  // 1. 注册 3 个内置 Skill（ink-study-pdf-ingest / ink-study-solve / ink-study-revise）
+  // 1. 注册 4 个内置 Skill（ink-study-pdf-ingest / ink-study-solve / ink-study-revise / ink-study-custom-bank）
   if (config.enableSkills !== false) {
     ctx.inject(['skills'], (skillCtx) => {
       skillCtx.skills.registerProvider((control) =>
@@ -74,11 +74,11 @@ export function apply(ctx, rawConfig = {}) {
         }),
       );
       skillsRegistered = true;
-      skillCtx.logger?.info?.('[ink-study] 已注册 3 个内置 Skill (dsh-ink-study)');
+      skillCtx.logger?.info?.('[ink-study] 已注册 4 个内置 Skill (dsh-ink-study)');
     });
   }
 
-  // 2. 注册 5 个面向模型的 study_* 工具（校验与落盘）
+  // 2. 注册 9 个面向模型的 study_* 工具（校验、落盘与自定义题库读写）
   if (config.enableTools !== false) {
     ctx.inject(['tools'], (toolCtx) => {
       void import('@deepseek-ai/dsh-tools')
