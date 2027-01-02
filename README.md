@@ -4,6 +4,8 @@
 
 零构建纯 ESM，安装即用，不会触发 pnpm ≥ 10 的 `allowBuilds` 构建拦截。
 
+> **QQ 交流群：`242471242`**（欢迎进群交流使用技巧、获取本地部署教程、反馈新组件与功能建议）
+
 ---
 
 ## 界面预览（真实截图）
@@ -41,10 +43,10 @@ AI 拆题并逐题生成解析后，可在工坊内逐题审核；不满意可�
 
 ```bash
 # 安装到 DSH 桌面客户端（desktop profile）
-dsh plugin --profile desktop add https://github.com/alayahbridge319-boop/dsh-plugin-ink-study/releases/download/v0.3.0/dsh-plugin-ink-study-0.3.0.tgz
+dsh plugin --profile desktop add https://github.com/alayahbridge319-boop/dsh-plugin-ink-study/releases/download/v0.4.0/dsh-plugin-ink-study-0.4.0.tgz
 
 # 若使用纯 Web 服务模式（web profile）：
-dsh plugin --profile web add https://github.com/alayahbridge319-boop/dsh-plugin-ink-study/releases/download/v0.3.0/dsh-plugin-ink-study-0.3.0.tgz
+dsh plugin --profile web add https://github.com/alayahbridge319-boop/dsh-plugin-ink-study/releases/download/v0.4.0/dsh-plugin-ink-study-0.4.0.tgz
 ```
 
 ### 方式 2：通过 GitHub 仓库直接安装
@@ -54,7 +56,7 @@ dsh plugin --profile desktop add github:alayahbridge319-boop/dsh-plugin-ink-stud
 ```
 
 > **Windows 提示**：如果系统尚未将 `dsh` 加入环境变量 `PATH`，可直接调用桌面端自带 CLI，例如：
-> `"<DSH安装目录>\resources\runtime\cli\bin\dsh.cmd" plugin --profile desktop add https://github.com/alayahbridge319-boop/dsh-plugin-ink-study/releases/download/v0.3.0/dsh-plugin-ink-study-0.3.0.tgz`
+> `"<DSH安装目录>\resources\runtime\cli\bin\dsh.cmd" plugin --profile desktop add https://github.com/alayahbridge319-boop/dsh-plugin-ink-study/releases/download/v0.4.0/dsh-plugin-ink-study-0.4.0.tgz`
 
 安装完成后**重启 DeepSeek Harness**，左侧导航栏即可出现「**素笺学习**」入口按钮。
 
@@ -93,6 +95,11 @@ node standalone.mjs
 npm run check:all
 npm test
 ```
+
+## 交流与反馈
+
+- **QQ 交流群**：`242471242`（问题求助、本地部署教程、功能/小组件建议反馈）
+- **GitHub Issues**：https://github.com/alayahbridge319-boop/dsh-plugin-ink-study/issues
 
 ## License
 
